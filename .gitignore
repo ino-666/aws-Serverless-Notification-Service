@@ -24,7 +24,7 @@
 # Go workspace file
 go.work
 app/notification/bootstrap
-app/notification/lambda.zip
+app/notification/bootstrap.zip
 
 
 ### Terraform ###
