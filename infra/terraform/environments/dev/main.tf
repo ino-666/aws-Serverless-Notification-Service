@@ -11,8 +11,9 @@ module "iam" {
   project_name = var.project_name
   environment  = var.environment
 
-  common_tags = local.common_tags
+  sqs_queue_arn = module.sqs_main.queue_arn
 
+  common_tags = local.common_tags
 }
 
 module "lambda_api" {
@@ -24,8 +25,9 @@ module "lambda_api" {
   iam_role_arn = module.iam.lambda_role_arn
   filename     = "../../../../app/notification/bootstrap.zip"
 
-  common_tags = local.common_tags
+  sqs_queue_url = module.sqs_main.queue_url
 
+  common_tags = local.common_tags
 }
 
 module "apigateway" {
@@ -36,6 +38,22 @@ module "apigateway" {
 
   lambda_invoke_arn    = module.lambda_api.invoke_arn
   lambda_function_name = module.lambda_api.function_name
+
+  common_tags = local.common_tags
+}
+
+module "sqs_main" {
+  source = "../../modules/sqs"
+
+  project_name = var.project_name
+  environment  = var.environment
+
+  queue_name = "notifications-sqs"
+
+  visibility_timeout_seconds = var.visibility_timeout_seconds
+
+  enable_dlq        = var.enable_dlq
+  max_receive_count = var.max_receive_count
 
   common_tags = local.common_tags
 }
