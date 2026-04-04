@@ -23,8 +23,14 @@
 
 # Go workspace file
 go.work
-app/notification/bootstrap
-app/notification/bootstrap.zip
+app/notification/auth/bootstrap
+app/notification/auth/bootstrap.zip
+app/notification/sns/bootstrap
+app/notification/sns/bootstrap.zip
+app/notification/slack/bootstrap
+app/notification/slack/bootstrap.zip
+app/notification/discode/bootstrap
+app/notification/discode/bootstrap.zip
 
 
 ### Terraform ###
