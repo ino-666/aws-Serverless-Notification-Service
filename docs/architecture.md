@@ -2,7 +2,8 @@
 
 ## 📌 Overview
 
-本システムは、外部クライアント（Google Formなど）からのリクエストをトリガーに、複数の通知サービスへ配信を行うサーバレスなイベント駆動アーキテクチャです。
+本システムは、外部クライアント（Google Formなど）からのリクエストをトリガーに、    
+複数の通知サービスへ配信を行うサーバレスなイベント駆動アーキテクチャです。
 
 スケーラビリティ・耐障害性・拡張性を考慮し、SQSとSNSを組み合わせた非同期処理構成を採用しています。
 
@@ -10,20 +11,21 @@
 
 ## 🧩 System Architecture
 
+```bash
 Client（GAS）
 ↓
 API Gateway
 ↓
-API Lambda（受付・バリデーション）
+Auth Lambda（受付・バリデーション）
 ↓
 SQS（入口キュー）
 ↓
-Worker Lambda
+SNS Lambda
 ↓
 SNS（ファンアウト）
 ├ SQS（Slack） → Slack Lambda
-├ SQS（Gmail） → Gmail Lambda
 └ SQS（Discord） → Discord Lambda
+```
 
 ---
 
@@ -34,9 +36,18 @@ SNS（ファンアウト）
 ├── .gitignore
 ├── app
 │   └── notification
-|       ├── go.mod
-|       ├── go.sum
-|       └── main.go
+│       ├── auth
+│       │   ├── main.go
+│       │   └── bootstrap.zip
+│       ├── sns
+│       │   ├── main.go
+│       │   └── bootstrap.zip
+│       ├── slack
+│       │   ├── main.go
+│       │   └── bootstrap.zip
+│       └── discode
+│           ├── main.go
+│           └── bootstrap.zip
 ├── docs
 │   └── architecture.md
 └── infra
@@ -91,7 +102,7 @@ SNS（ファンアウト）
 
 ---
 
-### 3. API Lambda
+### 3. Auth Lambda
 
 - リクエストのバリデーション
 - データの軽い整形
@@ -109,7 +120,7 @@ SNS（ファンアウト）
 
 ---
 
-### 5. Worker Lambda
+### 5. SNS Lambda
 
 - SQSからメッセージを取得
 - メインの処理を実行
@@ -136,9 +147,6 @@ SNS（ファンアウト）
 
 #### Slack Lambda
 - Slack APIへ通知送信
-
-#### Gmail Lambda
-- メール送信処理
 
 #### Discord Lambda
 - Discordへ通知送信
