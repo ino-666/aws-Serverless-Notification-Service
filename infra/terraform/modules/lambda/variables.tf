@@ -3,6 +3,10 @@ variable "project_name" {
   type = string
 }
 
+variable "function_name" {
+  type = string
+}
+
 variable "environment" {
   type = string
 }
@@ -15,8 +19,9 @@ variable "filename" {
   type = string
 }
 
-variable "sqs_queue_url" {
-  type = string
+variable "environment_variables" {
+  type    = map(string)
+  default = {}
 }
 
 variable "common_tags" {

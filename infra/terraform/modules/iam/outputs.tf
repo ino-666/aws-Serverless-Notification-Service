@@ -1,7 +1,7 @@
-output "lambda_role_arn" {
-  value = aws_iam_role.lambda.arn
+output "auth_role_arn" {
+  value = aws_iam_role.auth.arn
 }
 
-output "sqs_role_arn" {
-  value = aws_iam_policy.sqs_send.arn
+output "sns_role_arn" {
+  value = aws_iam_role.sns.arn
 }

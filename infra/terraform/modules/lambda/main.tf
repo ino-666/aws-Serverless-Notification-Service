@@ -1,5 +1,5 @@
 resource "aws_lambda_function" "this" {
-  function_name = "${var.project_name}-${var.environment}-lamda"
+  function_name = var.function_name
 
   role = var.iam_role_arn
 
@@ -11,9 +11,11 @@ resource "aws_lambda_function" "this" {
 
   tags = var.common_tags
 
-  environment {
-    variables = {
-      SQS_QUEUE_URL = var.sqs_queue_url
+  # 👇 汎用化ポイント
+  dynamic "environment" {
+    for_each = length(var.environment_variables) > 0 ? [1] : []
+    content {
+      variables = var.environment_variables
     }
   }
 }
