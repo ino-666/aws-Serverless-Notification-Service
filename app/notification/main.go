@@ -1,14 +1,15 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"os"
 
 	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/aws/aws-sdk-go/aws"
+	"github.com/aws/aws-sdk-go/aws/session"
+	"github.com/aws/aws-sdk-go/service/sqs"
 )
 
 type Event struct {
@@ -16,31 +17,39 @@ type Event struct {
 }
 
 func handler(ctx context.Context, event Event) (string, error) {
+	// 環境変数から SQS URL を取得
+	queueURL := os.Getenv("SQS_QUEUE_URL")
+	if queueURL == "" {
+		fmt.Println("ERROR: SQS_QUEUE_URL not set")
+		return "", fmt.Errorf("SQS_QUEUE_URL not set")
+	}
+	fmt.Println("INFO: Using SQS URL:", queueURL)
 
-	slackWebhook := os.Getenv("SLACK_WEBHOOK_URL")
-
-	var req map[string]string
-
-	err := json.Unmarshal([]byte(event.Body), &req)
+	// JSONパース
+	var message map[string]string
+	err := json.Unmarshal([]byte(event.Body), &message)
 	if err != nil {
+		fmt.Println("ERROR: Failed to parse JSON:", err)
 		return "", err
 	}
+	fmt.Println("INFO: Parsed message:", message)
 
-	text := "📩 新しいフォーム回答\n\n"
+	// AWS SDK セッション作成
+	sess := session.Must(session.NewSession())
+	svc := sqs.New(sess)
 
-	for k, v := range req {
-		text += fmt.Sprintf("%s: %s\n", k, v)
-	}
-
-	body, _ := json.Marshal(map[string]string{
-		"text": text,
+	// メッセージ送信
+	bodyBytes, _ := json.Marshal(message)
+	sendOutput, err := svc.SendMessage(&sqs.SendMessageInput{
+		QueueUrl:    aws.String(queueURL),
+		MessageBody: aws.String(string(bodyBytes)),
 	})
-
-	_, err = http.Post(slackWebhook, "application/json", bytes.NewBuffer(body))
 	if err != nil {
+		fmt.Println("ERROR: Failed to send message:", err)
 		return "", err
 	}
 
+	fmt.Println("INFO: Message sent successfully. MessageId:", *sendOutput.MessageId)
 	return "ok", nil
 }
 

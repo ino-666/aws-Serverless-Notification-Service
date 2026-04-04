@@ -1,6 +1,6 @@
 module memo-api
 
-go 1.20
+go 1.24
 
 require (
 	github.com/aws/aws-lambda-go v1.54.0

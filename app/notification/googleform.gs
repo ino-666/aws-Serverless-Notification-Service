@@ -1,6 +1,6 @@
 function onFormSubmit(e) {
   // API Gateway のエンドポイント URL
-  var url = "";
+  var url = PropertiesService.getScriptProperties().getProperty("API_URL");
 
   var itemResponses = e.response.getItemResponses();
 
