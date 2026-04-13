@@ -1,5 +1,4 @@
 function onFormSubmit(e) {
-  // API Gateway のエンドポイント URL
   var url = PropertiesService.getScriptProperties().getProperty("API_URL");
 
   var itemResponses = e.response.getItemResponses();
@@ -18,10 +17,13 @@ function onFormSubmit(e) {
     data[question] = answer;
   });
 
-UrlFetchApp.fetch(url, {
-  method: "post",
-  contentType: "application/json",
-  payload: JSON.stringify(data),
-  muteHttpExceptions: true
-});
+  var res = UrlFetchApp.fetch(url, {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify(data),
+    muteHttpExceptions: true
+  });
+
+  Logger.log(res.getResponseCode());
+  Logger.log(res.getContentText());
 }

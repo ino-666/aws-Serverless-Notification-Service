@@ -23,6 +23,7 @@ AWS を活用した、マルチプラットフォーム対応のサーバーレ�
 （既存のデプロイ手順や環境変数の設定など、必要に応じて修正してください）
 
 ### 必要な環境変数（仮）
+- `SQS_AUTH_QUEUE_URL`
 - `SNS_TOPIC_ARN`
 - `SLACK_WEBHOOK_URL`
 - `DISCORD_WEBHOOK_URL`

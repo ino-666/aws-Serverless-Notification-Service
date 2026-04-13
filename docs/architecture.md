@@ -45,7 +45,7 @@ SNS（ファンアウト）
 │       ├── slack
 │       │   ├── main.go
 │       │   └── bootstrap.zip
-│       └── discode
+│       └── discord
 │           ├── main.go
 │           └── bootstrap.zip
 ├── docs

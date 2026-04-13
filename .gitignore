@@ -29,8 +29,8 @@ app/notification/sns/bootstrap
 app/notification/sns/bootstrap.zip
 app/notification/slack/bootstrap
 app/notification/slack/bootstrap.zip
-app/notification/discode/bootstrap
-app/notification/discode/bootstrap.zip
+app/notification/discord/bootstrap
+app/notification/discord/bootstrap.zip
 
 
 ### Terraform ###
