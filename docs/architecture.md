@@ -36,6 +36,7 @@ SNS（ファンアウト）
 ├── .gitignore
 ├── app
 │   └── notification
+│       ├── googleform.gs
 │       ├── auth
 │       │   ├── main.go
 │       │   └── bootstrap.zip
@@ -49,7 +50,8 @@ SNS（ファンアウト）
 │           ├── main.go
 │           └── bootstrap.zip
 ├── docs
-│   └── architecture.md
+│   ├── architecture.md
+│   └── drawio.xml
 └── infra
     └── terraform
         ├── modules

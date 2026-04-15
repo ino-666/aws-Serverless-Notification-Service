@@ -12,7 +12,6 @@ variable "queue_name" {
 
 variable "visibility_timeout_seconds" {
   type        = number
-  default     = 30
 }
 
 variable "enable_dlq" {
@@ -20,9 +19,13 @@ variable "enable_dlq" {
   default     = false
 }
 
+variable "allow_sns_rewrite" {
+  type    = bool
+  default = false
+}
+
 variable "max_receive_count" {
   type        = number
-  default     = 3
 }
 
 variable "common_tags" {

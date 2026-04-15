@@ -12,17 +12,10 @@ variable "aws_region" {
   default     = "ap-northeast-1"
 }
 
-variable "visibility_timeout_seconds" {
-  type        = number
-  default     = 30
+variable "slack_webhook_url" {
+  type = string
 }
 
-variable "enable_dlq" {
-  type        = bool
-  default     = false
-}
-
-variable "max_receive_count" {
-  type        = number
-  default     = 3
+variable "discord_webhook_url" {
+  type = string
 }

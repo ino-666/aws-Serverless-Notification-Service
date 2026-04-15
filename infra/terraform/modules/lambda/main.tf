@@ -11,7 +11,6 @@ resource "aws_lambda_function" "this" {
 
   tags = var.common_tags
 
-  # 👇 汎用化ポイント
   dynamic "environment" {
     for_each = length(var.environment_variables) > 0 ? [1] : []
     content {

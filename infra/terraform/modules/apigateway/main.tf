@@ -1,5 +1,5 @@
 resource "aws_apigatewayv2_api" "this" {
-  name          = "${var.project_name}-${var.environment}-apigataway"
+  name          = "${var.project_name}-${var.environment}-apigateway"
   protocol_type = "HTTP"
 
   tags = var.common_tags
