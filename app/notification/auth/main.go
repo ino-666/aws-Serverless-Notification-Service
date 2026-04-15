@@ -18,10 +18,10 @@ type Event struct {
 
 func handler(ctx context.Context, event Event) (string, error) {
 	// 環境変数から SQS URL を取得
-	queueURL := os.Getenv("SQS_QUEUE_URL")
+	queueURL := os.Getenv("SQS_AUTH_QUEUE_URL")
 	if queueURL == "" {
-		fmt.Println("ERROR: SQS_QUEUE_URL not set")
-		return "", fmt.Errorf("SQS_QUEUE_URL not set")
+		fmt.Println("ERROR: SQS_AUTH_QUEUE_URL not set")
+		return "", fmt.Errorf("SQS_AUTH_QUEUE_URL not set")
 	}
 	fmt.Println("INFO: Using SQS URL:", queueURL)
 
