@@ -1,33 +1,94 @@
-# aws-serverless-notification-service
+# Serverless Notification Infrastructure
 
-AWS を活用した、マルチプラットフォーム対応のサーバーレス通知サービスです。
+AWSマネージドサービスを組み合わせた、高可用・高拡張なイベント駆動型メッセージング・パイプライン
 
-## 特徴
+## 概要
 
-- **完全サーバーレス**: 管理不要でスケーラブルな構成。
-- **非同期メッセージング**: SQS と SNS を活用し、クライアントへの高速なレスポンスと確実な配信を両立。
-- **マルチチャネル配信**: Slack, Discord への同時配信に対応。
-- **高い耐障害性**: 宛先ごとにキューを分離しているため、1つのサービス停止がシステム全体に波及しません。
+「送信元のシステムを修正することなく、通知先を柔軟に拡張したい」
+「外部サービスのダウンに影響されない確実な通知配送を実現したい」という課題に対し、AWSのサーバーレスアーキテクチャを用いた解決策を構築しました。
 
-## システム構成
+## システム構成図
 
-1. **GAS (Client)** -> API 疎通
-2. **API Gateway & Auth Lambda** -> 入力チェック
-3. **SQS (Queue)** -> 負荷分散
-4. **SNS Lambda** -> ロジック処理
-5. **SNS** -> 各種 SNS/Mail へのファンアウト
-6. **Individual SQS & Lambdas** -> 最終的な通知実行
+![System Architecture](docs/drawio.png)
 
-## セットアップ
 
-（既存のデプロイ手順や環境変数の設定など、必要に応じて修正してください）
+## ディレクトリ構成
 
-### 必要な環境変数（仮）
-- `SQS_AUTH_QUEUE_URL`
-- `SNS_TOPIC_ARN`
-- `SLACK_WEBHOOK_URL`
-- `DISCORD_WEBHOOK_URL`
+実務でのメンテナンス性を意識し、関心の分離（SoC）を徹底した構成をとっています。
 
-詳細設計はこちら
+```bash
+├── app/notification         
+│   ├── googleform.gs        # 【Adapter】外部サービスとの接点
+│   ├── auth/                # 【Entrance】リクエストの妥当性検証・ゲートウェイ
+│   ├── sns/                 # 【Distributor】配信イベントの生成
+│   └── (slack|discord)/     # 【Consumer】各プラットフォームへのアダプター
+├── infra/terraform          
+│   ├── modules/             # 再利用可能なコンポーネント単位でモジュール化
+│   └── environments/dev     # 環境ごとのパラメータ管理（本番環境への拡張性を考慮）
+└── docs/                    # 設計書・構成図の管理
+```
+
+---
+
+## 使用技術
+
+  - **クラウド**: AWS
+      - API Gateway
+      - Lambda (Go v1.x)
+      - SNS (Simple Notification Service)
+      - SQS (Simple Queue Service)
+  - **IaC**: Terraform (v1.x)
+  - **言語**: Go (v1.x)
+  - **通知元**: Google Forms
+  - **通知先**: Slack/Discord
+
+
+## ローカル環境での立ち上げ方
+
+本プロジェクトは、AWSリソースをTerraformでプロビジョニングし、送信元としてGoogle Formを利用します。
+
+### 1. インフラの構築 (AWS)
+1. **リポジトリをクローン**
+   ```bash
+   git clone https://github.com/ino-666/aws-Serverless-Notification-Service.git
+   ```
+2. **Terraformの実行**
+   ```bash
+   cd infra/terraform/environments/dev
+   terraform init
+   terraform apply
+   ```
+   ※完了後に表示される `apigateway_api_url` をメモしておきます。
+---
+
+### 2. 通知元の設定 (Google Form / GAS)
+1. 任意の **Google Form** を作成します。
+2. フォーム編集画面の「その他」アイコンから **「スクリプト エディタ」** を開きます。
+3. リポジトリ内の `app/notification/googleform.gs` のコードをコピー＆ペーストして保存します。
+4. **スクリプト プロパティの設定**:
+   - プロジェクトの設定（歯車アイコン）を開きます。
+   - 「スクリプト プロパティ」に以下の値を追加します。
+     - プロパティ名: `API_URL`
+     - 値: 先ほどメモした `apigateway_api_url`
+5. **トリガーの設定**:
+   - トリガー（時計アイコン）から「フォーム送信時」に実行されるよう設定を保存します。
+---
+
+### 3. 通知先の設定 (Webhook)
+本システムでは、SlackおよびDiscordのWebhookを利用して通知を行います。
+
+1.  **Webhook URLの取得**:
+    - **Slack**: 通知を送信したいチャンネルの「アプリを追加」または「受信用 Webhook」設定から Webhook URL を発行します。
+    - **Discord**: チャンネル設定の「連携サービス」→「ウェブフック」から Webhook URL を作成・コピーします。
+2.  **Terraformへの設定**:
+    - `infra/terraform/environments/dev/` ディレクトリに `terraform.tfvars` ファイルを作成（または編集）し、取得したURLを以下の形式で記述します。
+      ```hcl
+      slack_webhook_url   = "https://hooks.slack.com/services..."
+      discord_webhook_url = "https://discord.com/api/webhooks..."
+      ```
+3.  **反映**:
+    - 再度 `terraform apply` を実行することで、Lambdaの環境変数にWebhook URLが設定されます。
+
+## 詳細設計
 
 [docs/architecture.md](docs/architecture.md)
