@@ -1,4 +1,4 @@
-# Serverless Notification Infrastructure
+# サーバレス通知システムAWSインフラ構成
 
 AWSマネージドサービスを組み合わせた、高可用・高拡張なイベント駆動型メッセージング・パイプライン
 
@@ -19,12 +19,20 @@ AWSマネージドサービスを組み合わせた、高可用・高拡張な�
 ```bash
 ├── app/notification         
 │   ├── googleform.gs        # 【Adapter】外部サービスとの接点
-│   ├── auth/                # 【Entrance】リクエストの妥当性検証・ゲートウェイ
+│   ├── auth/                # 【Entrance】リクエストの妥当性検証
 │   ├── sns/                 # 【Distributor】配信イベントの生成
 │   └── (slack|discord)/     # 【Consumer】各プラットフォームへのアダプター
 ├── infra/terraform          
-│   ├── modules/             # 再利用可能なコンポーネント単位でモジュール化
-│   └── environments/dev     # 環境ごとのパラメータ管理（本番環境への拡張性を考慮）
+│   ├── modules/
+│   │   ├── resource/        # 【Base Layer】AWSリソース単位の汎用モジュール（部品）
+│   │   │   ├── lambda
+│   │   │   ├── sqs
+│   │   │   ├── iam
+│   │   │   └── apigateway
+│   │   └── service/         # 【Service Layer】部品を組み合わせた機能単位のモジュール（組み立て）
+│   │       └── notification-pipeline/  # 通知基盤の全配線・ロジックをカプセル化
+│   └── environments/        # 【Configuration Layer】環境ごとのパラメータ管理
+│       └── dev/             # 開発環境（本番環境への拡張性を考慮し設定値のみを保持）
 └── docs/                    # 設計書・構成図の管理
 ```
 
@@ -58,7 +66,7 @@ AWSマネージドサービスを組み合わせた、高可用・高拡張な�
    terraform init
    terraform apply
    ```
-   ※完了後に表示される `apigateway_api_url` をメモしておきます。
+   ※完了後に表示される `{apigateway_api_url}` をメモしておきます。
 ---
 
 ### 2. 通知元の設定 (Google Form / GAS)
@@ -69,7 +77,7 @@ AWSマネージドサービスを組み合わせた、高可用・高拡張な�
    - プロジェクトの設定（歯車アイコン）を開きます。
    - 「スクリプト プロパティ」に以下の値を追加します。
      - プロパティ名: `API_URL`
-     - 値: 先ほどメモした `apigateway_api_url`
+     - 値: `{apigateway_api_url}/notifications`
 5. **トリガーの設定**:
    - トリガー（時計アイコン）から「フォーム送信時」に実行されるよう設定を保存します。
 ---
