@@ -1,11 +1,8 @@
-# サーバレス通知システムAWSインフラ構成
-
-AWSマネージドサービスを組み合わせた、高可用・高拡張なイベント駆動型メッセージング・パイプライン
+# AWSサーバーレスGoogleForms通知システム
 
 ## 概要
 
-「送信元のシステムを修正することなく、通知先を柔軟に拡張したい」
-「外部サービスのダウンに影響されない確実な通知配送を実現したい」という課題に対し、AWSのサーバーレスアーキテクチャを用いた解決策を構築しました。
+Google Forms の回答を SNS/SQS を介して各外部プラットフォーム（SlackやDiscord）へ通知する、高可用なサーバーレスインフラ構成
 
 ## システム構成図
 
@@ -45,7 +42,7 @@ AWSマネージドサービスを組み合わせた、高可用・高拡張な�
       - Lambda (Go v1.x)
       - SNS (Simple Notification Service)
       - SQS (Simple Queue Service)
-  - **IaC**: Terraform (v1.x)
+  - **IaC**: Terraform (v1.14)
   - **言語**: Go (v1.x)
   - **通知元**: Google Forms
   - **通知先**: Slack/Discord
