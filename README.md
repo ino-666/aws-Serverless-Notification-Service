@@ -1,8 +1,8 @@
-# AWSサーバーレスGoogleForms通知システム
+# GoogleForm用AWSサーバーレス通知システム
 
 ## 概要
 
-Google Forms の回答を SNS/SQS を介して各外部プラットフォーム（SlackやDiscord）へ通知する、高可用なサーバーレスインフラ構成
+Google Forms の回答を SNS/SQS を介して各外部プラットフォーム（SlackやDiscord）へ通知する、イベント駆動型のサーバレスインフラ構成
 
 ## システム構成図
 
@@ -22,10 +22,11 @@ Google Forms の回答を SNS/SQS を介して各外部プラットフォーム�
 ├── infra/terraform          
 │   ├── modules/
 │   │   ├── resource/        # 【Base Layer】AWSリソース単位の汎用モジュール（部品）
-│   │   │   ├── lambda
-│   │   │   ├── sqs
-│   │   │   ├── iam
 │   │   │   └── apigateway
+│   │   │   ├── iam
+│   │   │   ├── lambda
+│   │   │   ├── sns
+│   │   │   ├── sqs
 │   │   └── service/         # 【Service Layer】部品を組み合わせた機能単位のモジュール（組み立て）
 │   │       └── notification-pipeline/  # 通知基盤の全配線・ロジックをカプセル化
 │   └── environments/        # 【Configuration Layer】環境ごとのパラメータ管理
@@ -39,11 +40,11 @@ Google Forms の回答を SNS/SQS を介して各外部プラットフォーム�
 
   - **クラウド**: AWS
       - API Gateway
-      - Lambda (Go v1.x)
+      - Lambda
       - SNS (Simple Notification Service)
       - SQS (Simple Queue Service)
   - **IaC**: Terraform (v1.14)
-  - **言語**: Go (v1.x)
+  - **言語**: Go (v1.25.6)
   - **通知元**: Google Forms
   - **通知先**: Slack/Discord
 
